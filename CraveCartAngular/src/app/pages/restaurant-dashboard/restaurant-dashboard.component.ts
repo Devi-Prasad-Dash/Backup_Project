@@ -3075,7 +3075,7 @@ export class RestaurantDashboardComponent implements OnInit {
           console.log('🏪 Restaurant data received:', restaurant);
           this.restaurantDetails = {
             name: restaurant.name || restaurant.restaurantName || 'Restaurant Dashboard',
-            location: restaurant.address || restaurant.location || restaurant.area || 'Location not available'
+            location: restaurant.location || restaurant.address || restaurant.area || 'Location not available'
           };
           console.log('🏪 Updated restaurant details:', this.restaurantDetails);
           this.cdr.detectChanges(); // Force UI update

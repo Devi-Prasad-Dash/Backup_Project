@@ -18,6 +18,7 @@ export interface Restaurant {
   name: string;
   description?: string;
   address?: string;
+  location?: string;
   phone?: string;
   email?: string;
   image?: string;
