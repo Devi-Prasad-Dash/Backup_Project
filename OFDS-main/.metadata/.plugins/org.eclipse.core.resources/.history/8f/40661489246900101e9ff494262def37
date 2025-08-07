@@ -1,5 +1,0 @@
-package com.ofds.authservice.config;
-
-public class WebCorsConfig {
-
-}
