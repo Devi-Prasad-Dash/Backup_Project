@@ -105,22 +105,45 @@ export class AuthService {
     // Clear any existing expired data before login
     this.clearExpiredData();
     
+    console.log('🚀 Starting customer login for:', credentials.email);
+    
     return this.http.post(`${this.apiUrl}/auth/customer/login`, credentials).pipe(
       tap((response: any) => {
+        console.log('📥 Login response received:', response);
         const token = response.jwt || response.jwtToken;
+        console.log('🔑 Token extracted:', token ? `${token.substring(0, 20)}...` : 'null');
+        
         if (token) {
           localStorage.setItem('jwt', token);
+          console.log('💾 Token stored in localStorage');
+          
           const userId = this.getUserIdFromToken();
+          console.log('👤 User ID extracted:', userId);
+          
           this.userIdSubject.next(userId);
+          console.log('✅ Login successful, navigating to main page');
+          
+          // Fetch user profile after successful login
+          console.log('🔄 Fetching user profile after login...');
+          this.fetchUserProfile().subscribe({
+            next: (user) => {
+              console.log('✅ User profile fetched after login:', user);
+            },
+            error: (error) => {
+              console.warn('⚠️ Could not fetch user profile after login:', error);
+            }
+          });
+          
           this.toastr.success('Login successful!');
           this.router.navigate(['/main']);
         } else {
+          console.error('❌ No token found in response');
           this.toastr.error('Invalid response from server');
           throw new Error('Invalid response');
         }
       }),
       catchError(error => {
-        console.error('Login error:', error);
+        console.error('❌ Login error:', error);
         if (error.status === 0) {
           this.toastr.error('Cannot connect to server. Please check if the backend is running.');
         } else {
@@ -198,13 +221,17 @@ export class AuthService {
 
   fetchUserProfile(): Observable<User> {
     const userId = this.userIdSubject.value;
+    console.log('🔍 fetchUserProfile called with userId:', userId);
+    
     if (!userId) {
+      console.error('❌ No user ID available for profile fetch');
       return throwError(() => new Error('No user ID available'));
     }
 
     // Get the token to include user roles
     const token = this.getToken();
     if (!token) {
+      console.error('❌ No authentication token available for profile fetch');
       return throwError(() => new Error('No authentication token available'));
     }
 
@@ -213,6 +240,9 @@ export class AuthService {
       'X-Internal-User-Id': userId.toString(),
       'X-Internal-User-Roles': 'CUSTOMER'
     });
+
+    console.log('🌐 Fetching user profile from:', `${this.apiUrl}/customers/user`);
+    console.log('📋 Request headers:', headers);
 
     return this.http.get<User>(`${this.apiUrl}/customers/user`, {
       headers: headers
@@ -223,6 +253,8 @@ export class AuthService {
       }),
       catchError(error => {
         console.error('❌ Error fetching user profile:', error);
+        console.error('❌ Error status:', error.status);
+        console.error('❌ Error message:', error.message);
         return throwError(() => error);
       })
     );
@@ -274,5 +306,36 @@ export class AuthService {
       return { Authorization: `Bearer ${token}` };
     }
     return {};
+  }
+
+  // Debug method - can be called from browser console
+  debugAuthState(): void {
+    console.log('=== AUTH SERVICE DEBUG ===');
+    console.log('Token in localStorage:', localStorage.getItem('jwt') ? 'Present' : 'Not found');
+    console.log('Is authenticated:', this.isAuthenticated());
+    console.log('Current user ID:', this.getCurrentUserId());
+    console.log('Current user roles:', this.getCurrentUserRoles());
+    console.log('Auth headers:', this.getAuthHeaders());
+    console.log('Current user from subject:', this.getCurrentUser());
+    console.log('==========================');
+  }
+
+  // Test method to manually fetch customer profile
+  testFetchCustomerProfile(): void {
+    console.log('🧪 Testing customer profile fetch...');
+    const userId = this.getCurrentUserId();
+    if (!userId) {
+      console.error('❌ No user ID available for testing');
+      return;
+    }
+    
+    this.fetchUserProfile().subscribe({
+      next: (user) => {
+        console.log('✅ Customer profile test successful:', user);
+      },
+      error: (error) => {
+        console.error('❌ Customer profile test failed:', error);
+      }
+    });
   }
 }

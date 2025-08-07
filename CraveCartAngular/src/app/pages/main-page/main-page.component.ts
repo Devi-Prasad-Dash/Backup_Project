@@ -6,6 +6,7 @@ import { Restaurant } from '../../services/cart.service';
 import { HeaderComponent } from '../../components/header.component';
 import { CosmicNotificationService } from '../../services/cosmic-notification.service';
 import { CosmicNotificationComponent } from '../../components/cosmic-notification.component';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-main-page',
@@ -581,11 +582,22 @@ export class MainPageComponent implements OnInit {
 
   constructor(
     private restaurantService: RestaurantService,
-    public cosmicNotificationService: CosmicNotificationService
+    public cosmicNotificationService: CosmicNotificationService,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
     this.loadRestaurants();
+    this.debugUserInfo();
+  }
+
+  private debugUserInfo(): void {
+    console.log('=== MAIN PAGE USER DEBUG ===');
+    console.log('Current user ID:', this.authService.getCurrentUserId());
+    console.log('Current user:', this.authService.getCurrentUser());
+    console.log('Is authenticated:', this.authService.isAuthenticated());
+    console.log('User roles:', this.authService.getCurrentUserRoles());
+    console.log('================================');
   }
 
   private loadRestaurants(): void {
